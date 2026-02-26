@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevCatalyst Tech Workshop — Enter the Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-cyan: #00f5ff;
+    --neon-green: #39ff14;
+    --neon-purple: #bf00ff;
+    --neon-orange: #ff6b00;
+    --dark-bg: #020a14;
+    --panel-bg: rgba(0, 20, 40, 0.85);
+    --grid-color: rgba(0, 245, 255, 0.06);
+    --text-dim: #4a7a8a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark-bg);
+    font-family: 'Exo 2', sans-serif;
+    color: #c0e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 0;
+    animation: gridScroll 20s linear infinite;
+  }
+
+  @keyframes gridScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 50px 50px; }
+  }
+
+  /* Scanline overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+
+  /* ===== HUD TOP BAR ===== */
+  .hud-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 10px 20px;
+    border: 1px solid rgba(0,245,255,0.2);
+    background: rgba(0,10,20,0.7);
+    backdrop-filter: blur(10px);
+  }
+
+  .hud-bar .hud-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--neon-cyan);
+    letter-spacing: 2px;
+  }
+
+  .hud-item .val {
+    color: var(--neon-green);
+    font-size: 14px;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--neon-green);
+    margin-right: 6px;
+    animation: blink 1.2s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  /* ===== HERO ===== */
+  .hero {
+    text-align: center;
+    padding: 40px 0 30px;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--neon-orange);
+    border: 1px solid var(--neon-orange);
+    padding: 5px 16px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+    animation: fadeSlideDown 0.8s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.2rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    color: #fff;
+    text-shadow:
+      0 0 20px var(--neon-cyan),
+      0 0 60px rgba(0,245,255,0.3);
+    animation: fadeSlideDown 0.8s 0.1s ease both;
+  }
+
+  .hero h1 span { color: var(--neon-cyan); }
+
+  .hero-subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    color: var(--text-dim);
+    letter-spacing: 3px;
+    margin: 12px 0 30px;
+    text-transform: uppercase;
+    animation: fadeSlideDown 0.8s 0.2s ease both;
+  }
+
+  /* XP bar */
+  .xp-section {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 10px;
+    animation: fadeSlideDown 0.8s 0.3s ease both;
+  }
+
+  .xp-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--neon-cyan);
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  .xp-bar {
+    width: 220px;
+    height: 8px;
+    background: rgba(0,245,255,0.1);
+    border: 1px solid rgba(0,245,255,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+    width: 0%;
+    animation: xpLoad 2s 1s ease forwards;
+    box-shadow: 0 0 8px var(--neon-cyan);
+  }
+
+  @keyframes xpLoad { to { width: 68%; } }
+
+  /* ===== ARENA IMAGE ===== */
+  .arena-wrap {
+    position: relative;
+    margin: 40px 0;
+    animation: fadeSlideDown 0.8s 0.35s ease both;
+  }
+
+  .arena-img-container {
+    position: relative;
+    border: 2px solid rgba(0,245,255,0.25);
+    overflow: hidden;
+    background: #000;
+    max-height: 380px;
+  }
+
+  .arena-img-container img {
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.8) brightness(0.7);
+    transition: filter 0.4s;
+  }
+
+  .arena-img-container:hover img {
+    filter: saturate(1.1) brightness(0.85);
+  }
+
+  .arena-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, var(--dark-bg) 100%);
+  }
+
+  .arena-caption {
+    position: absolute;
+    bottom: 24px;
+    left: 0; right: 0;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--neon-cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* Corner brackets */
+  .corner { position: absolute; width: 20px; height: 20px; border-color: var(--neon-cyan); border-style: solid; }
+  .corner-tl { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+  .corner-tr { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
+  .corner-bl { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
+  .corner-br { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+
+  /* ===== STATS ROW ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 40px 0;
+    animation: fadeSlideDown 0.8s 0.4s ease both;
+  }
+
+  .stat-card {
+    border: 1px solid rgba(0,245,255,0.15);
+    background: var(--panel-bg);
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--neon-cyan);
+    transform: translateY(-4px);
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-icon { font-size: 24px; margin-bottom: 8px; }
+
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 15px var(--neon-cyan);
+    line-height: 1;
+    counter-reset: num var(--n);
+  }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ===== ABOUT PANEL ===== */
+  .about-panel {
+    border: 1px solid rgba(0,245,255,0.15);
+    background: var(--panel-bg);
+    padding: 36px 40px;
+    position: relative;
+    margin-bottom: 40px;
+    animation: fadeSlideDown 0.8s 0.45s ease both;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .panel-id {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--neon-orange);
+    letter-spacing: 2px;
+  }
+
+  .panel-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .about-panel p {
+    font-size: 1rem;
+    line-height: 1.85;
+    color: #8ab8c8;
+    font-weight: 300;
+  }
+
+  .about-panel p strong {
+    color: var(--neon-cyan);
+    font-weight: 600;
+  }
+
+  /* ===== MISSION LIST ===== */
+  .missions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .mission-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(0,245,255,0.04);
+    border-left: 2px solid var(--neon-green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: #7ab8a8;
+    letter-spacing: 1px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .mission-item:hover {
+    background: rgba(0,245,255,0.1);
+    color: var(--neon-green);
+  }
+
+  .mission-check { color: var(--neon-green); font-size: 14px; }
+
+  /* ===== REGISTER FORM ===== */
+  .register-section {
+    animation: fadeSlideDown 0.8s 0.55s ease both;
+  }
+
+  .register-panel {
+    border: 1px solid rgba(191,0,255,0.3);
+    background: rgba(5,0,15,0.9);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .register-panel::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(191,0,255,0.04) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+  .register-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .register-header .level-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--neon-purple);
+    border: 1px solid var(--neon-purple);
+    padding: 5px 16px;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+    text-shadow: 0 0 8px var(--neon-purple);
+  }
+
+  .register-header h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .register-header h2 span { color: var(--neon-purple); text-shadow: 0 0 15px var(--neon-purple); }
+
+  .register-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-top: 8px;
+  }
+
+  /* Form */
+  .form-group {
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .field-id {
+    color: var(--neon-orange);
+    font-size: 10px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: rgba(0,245,255,0.04);
+    border: 1px solid rgba(0,245,255,0.2);
+    color: #c0e8f0;
+    padding: 14px 18px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 1px;
+    outline: none;
+    transition: all 0.3s;
+    appearance: none;
+  }
+
+  .form-input::placeholder { color: rgba(100,160,180,0.35); }
+
+  .form-input:focus {
+    border-color: var(--neon-cyan);
+    background: rgba(0,245,255,0.07);
+    box-shadow: 0 0 0 1px var(--neon-cyan), 0 0 20px rgba(0,245,255,0.1);
+  }
+
+  .input-bar {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px;
+    width: 0;
+    background: var(--neon-cyan);
+    transition: width 0.3s;
+  }
+
+  .form-input:focus ~ .input-bar { width: 100%; }
+
+  /* Submit button */
+  .btn-submit {
+    width: 100%;
+    padding: 18px;
+    background: transparent;
+    border: 2px solid var(--neon-purple);
+    color: #fff;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    margin-top: 8px;
+    text-shadow: 0 0 8px var(--neon-purple);
+  }
+
+  .btn-submit::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--neon-purple);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: -1;
+  }
+
+  .btn-submit:hover::before { transform: scaleX(1); }
+  .btn-submit:hover {
+    color: #fff;
+    box-shadow: 0 0 30px rgba(191,0,255,0.5);
+    text-shadow: none;
+  }
+
+  .btn-submit:active { transform: scale(0.98); }
+
+  /* Reward preview */
+  .rewards {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(0,245,255,0.1);
+  }
+
+  .reward-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .reward-icon { font-size: 22px; }
+
+  .reward-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Success state */
+  .success-msg {
+    display: none;
+    text-align: center;
+    padding: 40px;
+    font-family: 'Orbitron', monospace;
+  }
+
+  .success-msg .trophy { font-size: 64px; animation: bounce 0.6s ease; }
+
+  @keyframes bounce {
+    0%,100%{transform:translateY(0)} 50%{transform:translateY(-15px)}
+  }
+
+  .success-msg h3 {
+    font-size: 1.5rem;
+    color: var(--neon-green);
+    text-shadow: 0 0 20px var(--neon-green);
+    margin: 16px 0 8px;
+  }
+
+  .success-msg p {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  /* Animations */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Floating particles */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--neon-cyan);
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .stats-row { grid-template-columns: 1fr; }
+    .missions { grid-template-columns: 1fr; }
+    .register-panel { padding: 24px; }
+    .about-panel { padding: 24px; }
+    .rewards { flex-wrap: wrap; gap: 16px; }
+    .hud-bar { flex-wrap: wrap; gap: 8px; font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<div class="container">
+
+  <!-- HUD Bar -->
+  <div class="hud-bar">
+    <div class="hud-item"><span class="status-dot"></span>SERVER_STATUS: <span class="val">ONLINE</span></div>
+    <div class="hud-item">REGION: <span class="val">INDIA_SOUTH</span></div>
+    <div class="hud-item">SLOTS_LEFT: <span class="val" id="slots">47</span></div>
+    <div class="hud-item">SESSION: <span class="val" id="timer">00:00</span></div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">// SEASON 01 — WORKSHOP ARENA //</div>
+    <h1>Dev<span>Catalyst</span><br>Tech Workshop</h1>
+    <p class="hero-subtitle">ENTER THE ARENA · LEVEL UP · SHIP CODE</p>
+    <div class="xp-section">
+      <span class="xp-label">HYPE_XP</span>
+      <div class="xp-bar"><div class="xp-fill"></div></div>
+      <span class="xp-label" style="color:var(--neon-green)">68%</span>
+    </div>
+  </div>
+
+  <!-- Arena Image -->
+  <div class="arena-wrap">
+    <div class="arena-img-container">
+      <div class="corner corner-tl"></div>
+      <div class="corner corner-tr"></div>
+      <div class="corner corner-bl"></div>
+      <div class="corner corner-br"></div>
+      <img
+        src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200&q=80"
+        alt="DevCatalyst Tech Workshop Arena"
+        onerror="this.src='https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&q=80'"
+      >
+      <div class="arena-overlay"></div>
+      <div class="arena-caption">// WORKSHOP ARENA — LOADING ENVIRONMENT //</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-num" id="c1">0</div>
+      <div class="stat-label">Workshops Completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🎮</div>
+      <div class="stat-num" id="c2">0</div>
+      <div class="stat-label">Players Enrolled</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏆</div>
+      <div class="stat-num" id="c3">0</div>
+      <div class="stat-label">XP Awarded</div>
+    </div>
+  </div>
+
+  <!-- About Panel -->
+  <div class="about-panel">
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+    <div class="panel-header">
+      <span class="panel-id">[OBJ_001]</span>
+      <span class="panel-title">Mission Briefing</span>
+    </div>
+    <p>
+      <strong>DevCatalyst Tech Workshop</strong> isn't just an event — it's a boss fight for your career.
+      Over two intense days, you'll battle real-world challenges, unlock cutting-edge skills, and forge alliances
+      with elite developers from across the globe. Whether you're grinding through <strong>AI systems</strong>,
+      conquering <strong>cloud architecture</strong>, or speedrunning <strong>full-stack development</strong>,
+      every session drops XP and rare knowledge loot. <strong>Your character build starts here.</strong>
+    </p>
+
+    <div class="missions">
+      <div class="mission-item"><span class="mission-check">▶</span> AI & Machine Learning Track</div>
+      <div class="mission-item"><span class="mission-check">▶</span> Cloud & DevOps Dungeon</div>
+      <div class="mission-item"><span class="mission-check">▶</span> Full-Stack Boss Battles</div>
+      <div class="mission-item"><span class="mission-check">▶</span> Open Source Guild Raids</div>
+      <div class="mission-item"><span class="mission-check">▶</span> Hackathon Final Arena</div>
+      <div class="mission-item"><span class="mission-check">▶</span> Networking Side Quests</div>
+    </div>
+  </div>
+
+  <!-- Register Form -->
+  <div class="register-section">
+    <div class="register-panel">
+      <div class="register-header">
+        <div class="level-badge">✦ NEW PLAYER REGISTRATION ✦</div>
+        <h2>Join the <span>Arena</span></h2>
+        <p class="register-sub">// COMPLETE FORM TO UNLOCK ACCESS · LIMITED SLOTS //</p>
+      </div>
+
+      <div id="formContainer">
+        <div class="form-group">
+          <label class="form-label">
+            <span class="field-id">[F_01]</span>
+            PLAYER IDENTITY
+          </label>
+          <div style="position:relative">
+            <input type="text" class="form-input" id="nameInput" placeholder="Enter your callsign..." autocomplete="off">
+            <div class="input-bar"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span class="field-id">[F_02]</span>
+            SECURE COMM CHANNEL
+          </label>
+          <div style="position:relative">
+            <input type="email" class="form-input" id="emailInput" placeholder="your@signal.net" autocomplete="off">
+            <div class="input-bar"></div>
+          </div>
+        </div>
+
+        <button class="btn-submit" onclick="handleRegister()">
+          ⚡ INITIATE REGISTRATION SEQUENCE
+        </button>
+
+        <div class="rewards">
+          <div class="reward-item">
+            <div class="reward-icon">🎖️</div>
+            <div class="reward-label">Pioneer Badge</div>
+          </div>
+          <div class="reward-item">
+            <div class="reward-icon">⚡</div>
+            <div class="reward-label">+500 XP Bonus</div>
+          </div>
+          <div class="reward-item">
+            <div class="reward-icon">🗝️</div>
+            <div class="reward-label">Early Access</div>
+          </div>
+          <div class="reward-item">
+            <div class="reward-icon">🏅</div>
+            <div class="reward-label">Swag Drop</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="success-msg" id="successMsg">
+        <div class="trophy">🏆</div>
+        <h3>REGISTRATION COMPLETE!</h3>
+        <p>WELCOME TO THE ARENA, PLAYER.</p>
+        <p style="margin-top:8px;color:var(--neon-cyan)">+500 XP AWARDED · CHECK YOUR COMM CHANNEL</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Particles
+  const pc = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (8 + Math.random() * 15) + 's';
+    p.style.animationDelay = (Math.random() * 15) + 's';
+    p.style.width = p.style.height = (Math.random() > 0.7 ? 3 : 2) + 'px';
+    if (Math.random() > 0.7) p.style.background = '#39ff14';
+    if (Math.random() > 0.85) p.style.background = '#bf00ff';
+    pc.appendChild(p);
+  }
+
+  // Counter animation
+  function animateCount(el, target, suffix = '') {
+    let start = 0;
+    const dur = 2000;
+    const step = target / (dur / 16);
+    const interval = setInterval(() => {
+      start = Math.min(start + step, target);
+      el.textContent = Math.floor(start) + suffix;
+      if (start >= target) clearInterval(interval);
+    }, 16);
+  }
+
+  setTimeout(() => {
+    animateCount(document.getElementById('c1'), 48);
+    animateCount(document.getElementById('c2'), 1247);
+    animateCount(document.getElementById('c3'), 92, 'K');
+  }, 500);
+
+  // Session timer
+  let sec = 0;
+  setInterval(() => {
+    sec++;
+    const m = String(Math.floor(sec/60)).padStart(2,'0');
+    const s = String(sec%60).padStart(2,'0');
+    document.getElementById('timer').textContent = m + ':' + s;
+  }, 1000);
+
+  // Slots countdown
+  setInterval(() => {
+    const el = document.getElementById('slots');
+    const v = parseInt(el.textContent);
+    if (v > 20 && Math.random() > 0.97) el.textContent = v - 1;
+  }, 3000);
+
+  // Registration
+  function handleRegister() {
+    const name = document.getElementById('nameInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+
+    if (!name) { flash('nameInput'); return; }
+    if (!email || !email.includes('@')) { flash('emailInput'); return; }
+
+    document.getElementById('formContainer').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+
+    const slots = document.getElementById('slots');
+    slots.textContent = parseInt(slots.textContent) - 1;
+  }
+
+  function flash(id) {
+    const el = document.getElementById(id);
+    el.style.borderColor = '#ff003c';
+    el.style.boxShadow = '0 0 0 1px #ff003c, 0 0 20px rgba(255,0,60,0.2)';
+    setTimeout(() => {
+      el.style.borderColor = '';
+      el.style.boxShadow = '';
+    }, 800);
+  }
+</script>
+</body>
+</html>
